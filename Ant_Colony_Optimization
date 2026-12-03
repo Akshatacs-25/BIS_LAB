@@ -1,0 +1,109 @@
+
+import random
+import math
+
+# Define cities using coordinates
+cities = [(0, 0), (2, 3), (5, 2), (6, 6), (8, 3)]
+
+n = len(cities)
+
+# Calculate distance between cities
+distance = [[0] * n for _ in range(n)]
+
+for i in range(n):
+    for j in range(n):
+        distance[i][j] = math.sqrt(
+            (cities[i][0] - cities[j][0]) ** 2 +
+            (cities[i][1] - cities[j][1]) ** 2
+        )
+
+# Initialize parameters
+num_ants = 5
+iterations = 50
+alpha = 1
+beta = 2
+rho = 0.5
+Q = 100
+
+# Initialize pheromone trails
+pheromone = [[1.0] * n for _ in range(n)]
+
+best_route = None
+best_distance = float('inf')
+
+# ACO algorithm
+for iteration in range(iterations):
+
+    all_routes = []
+
+    for ant in range(num_ants):
+
+        # Start from a random city
+        start = random.randint(0, n - 1)
+        route = [start]
+        unvisited = list(range(n))
+        unvisited.remove(start)
+
+        # Construct route
+        while unvisited:
+
+            current = route[-1]
+
+            probabilities = []
+
+            for city in unvisited:
+                p = (pheromone[current][city] ** alpha) * \
+                    ((1 / distance[current][city]) ** beta)
+                probabilities.append(p)
+
+            total = sum(probabilities)
+            probabilities = [p / total for p in probabilities]
+
+            next_city = random.choices(
+                unvisited, weights=probabilities
+            )[0]
+
+            route.append(next_city)
+            unvisited.remove(next_city)
+
+        # Calculate total route distance
+        total_distance = 0
+
+        for i in range(n - 1):
+            total_distance += distance[route[i]][route[i + 1]]
+
+        total_distance += distance[route[-1]][route[0]]
+
+        all_routes.append((route, total_distance))
+
+        # Update best route
+        if total_distance < best_distance:
+            best_distance = total_distance
+            best_route = route.copy()
+
+    # Evaporate pheromones
+    for i in range(n):
+        for j in range(n):
+            pheromone[i][j] *= (1 - rho)
+
+    # Deposit pheromones
+    for route, length in all_routes:
+        deposit = Q / length
+
+        for i in range(n - 1):
+            a = route[i]
+            b = route[i + 1]
+            pheromone[a][b] += deposit
+            pheromone[b][a] += deposit
+
+        # Return to starting city
+        a = route[-1]
+        b = route[0]
+        pheromone[a][b] += deposit
+        pheromone[b][a] += deposit
+
+# Display result
+best_route = best_route + [best_route[0]]
+
+print("Best Route:", best_route)
+print("Shortest Distance:", round(best_distance, 2))
