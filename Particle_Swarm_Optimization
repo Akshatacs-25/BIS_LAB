@@ -1,0 +1,58 @@
+
+import random
+
+# Fitness function
+def fitness(x):
+    return x * x
+
+# Initialize parameters
+num_particles = 10
+iterations = 50
+w = 0.5       # Inertia weight
+c1 = 1.5      # Cognitive coefficient
+c2 = 1.5      # Social coefficient
+
+# Initialize particles
+positions = [random.uniform(-10, 10) for _ in range(num_particles)]
+velocities = [random.uniform(-1, 1) for _ in range(num_particles)]
+
+# Initialize personal best positions
+pbest = positions.copy()
+pbest_value = [fitness(x) for x in positions]
+
+# Initialize global best position
+gbest = pbest[pbest_value.index(min(pbest_value))]
+
+# PSO algorithm
+for i in range(iterations):
+
+    for j in range(num_particles):
+
+        # Calculate fitness
+        current_value = fitness(positions[j])
+
+        # Update personal best
+        if current_value < pbest_value[j]:
+            pbest[j] = positions[j]
+            pbest_value[j] = current_value
+
+        # Update global best
+        if pbest_value[j] < fitness(gbest):
+            gbest = pbest[j]
+
+        # Update velocity
+        r1 = random.random()
+        r2 = random.random()
+
+        velocities[j] = (
+            w * velocities[j]
+            + c1 * r1 * (pbest[j] - positions[j])
+            + c2 * r2 * (gbest - positions[j])
+        )
+
+        # Update position
+        positions[j] += velocities[j]
+
+# Display best solution
+print("Best Position:", round(gbest, 4))
+print("Minimum Value:", round(fitness(gbest), 4))
