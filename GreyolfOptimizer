@@ -1,0 +1,46 @@
+
+import random
+
+# Objective function
+def fitness(x):
+    return x ** 2
+
+# Initialize parameters
+n = 9
+iterations = 50
+
+# Initialize cells with random values
+cells = [random.uniform(-10, 10) for i in range(n)]
+
+# Find best solution
+best = min(cells, key=fitness)
+
+# Main loop
+for iteration in range(iterations):
+
+    new_cells = cells.copy()
+
+    for i in range(n):
+
+        # Find left and right neighbors
+        left = cells[(i - 1) % n]
+        right = cells[(i + 1) % n]
+
+        # Select the best neighbor
+        neighbor = min([left, right], key=fitness)
+
+        # Update cell if neighbor is better
+        if fitness(neighbor) < fitness(cells[i]):
+            new_cells[i] = neighbor
+
+    cells = new_cells
+
+    # Update global best
+    current_best = min(cells, key=fitness)
+
+    if fitness(current_best) < fitness(best):
+        best = current_best
+
+# Display result
+print("Best Solution:", best)
+print("Minimum Fitness:", fitness(best))
