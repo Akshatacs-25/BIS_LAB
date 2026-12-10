@@ -1,0 +1,61 @@
+
+import random
+
+# Objective function
+def fitness(x):
+    return x ** 2
+
+# Gene expression: Binary to decimal
+def expression(chromosome):
+    return int(chromosome, 2) / 100
+
+# Initialize parameters
+population_size = 6
+gene_length = 8
+mutation_rate = 0.1
+generations = 30
+
+# Initialize population
+population = [
+    ''.join(random.choice('01') for _ in range(gene_length))
+    for i in range(population_size)
+]
+
+# Main loop
+for generation in range(generations):
+
+    # Evaluate fitness
+    population.sort(key=lambda c: fitness(expression(c)))
+
+    # Selection: Choose best two parents
+    parents = population[:2]
+
+    new_population = parents.copy()
+
+    while len(new_population) < population_size:
+
+        p1, p2 = random.sample(parents, 2)
+
+        # Crossover
+        point = random.randint(1, gene_length - 1)
+        child = p1[:point] + p2[point:]
+
+        # Mutation
+        child = list(child)
+
+        for i in range(gene_length):
+            if random.random() < mutation_rate:
+                child[i] = '1' if child[i] == '0' else '0'
+
+        child = ''.join(child)
+
+        new_population.append(child)
+
+    population = new_population
+
+# Find best solution
+best = min(population, key=lambda c: fitness(expression(c)))
+
+print("Best Chromosome:", best)
+print("Best Solution:", expression(best))
+print("Minimum Fitness:", fitness(expression(best)))
